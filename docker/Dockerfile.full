@@ -26,13 +26,26 @@ RUN apk add --no-cache \
   curl \
   git \
   python3 \
-  py3-pip
+  py3-pip \
+  jq \
+  bash \
+  nodejs \
+  npm
 
 # Install uv and symlink to system path
 RUN curl -LsSf https://astral.sh/uv/install.sh | sh && \
   ln -s /root/.local/bin/uv /usr/local/bin/uv && \
   ln -s /root/.local/bin/uvx /usr/local/bin/uvx && \
   uv --version
+
+# Install GitHub CLI
+RUN apk add --no-cache --virtual .gh-deps ca-certificates curl && \
+    curl -fsSL https://github.com/cli/cli/releases/download/v2.45.0/gh_2.45.0_linux_amd64.tar.gz -o gh.tar.gz && \
+    tar -xzf gh.tar.gz && \
+    mv gh_2.45.0_linux_amd64/bin/gh /usr/local/bin/ && \
+    rm -rf gh_2.45.0_linux_amd64 gh.tar.gz && \
+    apk del .gh-deps && \
+    gh --version
 
 # Copy binary
 COPY --from=builder /src/build/picoclaw /usr/local/bin/picoclaw
